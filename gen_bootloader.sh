@@ -208,8 +208,9 @@ set_bootloader_systemd_boot() {
 	
 	cat > "$GENTOO_BOOT_CONF" << EOF
 title	Gentoo Linux
-efi	/${GK_FILENAME_KERNEL}
-options	initrd=/${GK_FILENAME_INITRAMFS} root=${ROOTFS} init=/usr/lib/systemd/systemd rw
+linux	/${GK_FILENAME_KERNEL}	
+initrd	/${GK_FILENAME_INITRAMFS} 
+options	root=${ROOTFS} rw
 EOF
 
 	# Now tell the bootloader which os to run (Gentoo)
