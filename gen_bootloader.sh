@@ -204,7 +204,7 @@ set_bootloader_systemd_boot() {
 	
 	GENTOO_BOOT_CONF="${BOOTDIR}/loader/entries/gentoo.conf"
 	LOADER_CONF="${BOOTDIR}/loader/loader.conf"
-	ROOTFS="$(set_bootloader_read_fstab() | cut -d ' ' -f1)"
+	ROOTFS=$(awk 'BEGIN{RS="((#[^\n]*)?\n)"}( $2 == "/" ) { print $1; exit }' /etc/fstab)
 	
 	cat > "$GENTOO_BOOT_CONF" << EOF
 title	Gentoo Linux
