@@ -204,21 +204,18 @@ set_bootloader_systemd_boot() {
 	
 	GENTOO_BOOT_CONF="${BOOTDIR}/loader/entries/gentoo.conf"
 	LOADER_CONF="${BOOTDIR}/loader/loader.conf"
-	ROOTFS="set_bootloader_read_fstab() | cut -d ' ' -f1"
+	ROOTFS="$(set_bootloader_read_fstab() | cut -d ' ' -f1)"
 	
-	cat > GENTOO_BOOT_CONF << EOF
-	title	Gentoo Linux
-	efi	/${GK_FILENAME_KERNEL}
-	options	initrd=/${GK_FILENAME_INITRAMFS} root=${ROOTFS} init=/usr/lib/systemd/systemd rw
-	EOF
+	cat > "$GENTOO_BOOT_CONF" << EOF
+title	Gentoo Linux
+efi	/${GK_FILENAME_KERNEL}
+options	initrd=/${GK_FILENAME_INITRAMFS} root=${ROOTFS} init=/usr/lib/systemd/systemd rw
+EOF
 
 	# Now tell the bootloader which os to run (Gentoo)
+	cat > "$LOADER_CONF" << EOF
+default	gentoo
+timeout	3
+EOF
 
-	local BOOT_CONF
-	BOOT_CONF="${BOOTDIR}/loader/loader.conf"
-
-	cat > BOOT_CONF << EOF
-	default	gentoo
-	timeout	3
-	EOF
 }
