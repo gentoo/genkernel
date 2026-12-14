@@ -197,23 +197,28 @@ set_bootloader_systemd_boot() {
 	
 	bootctl --path=${BOOTDIR} install
 
-	# Now fill the bootloader config
-	local GENTOO_BOOT_CONF
+	# Fill the bootloader config
+	local GENTOO_BOOT_ENTRY
 	local LOADER_CONF
 	local ROOTFS
 	
-	GENTOO_BOOT_CONF="${BOOTDIR}/loader/entries/gentoo.conf"
+	GENTOO_BOOT_ENTRY="${BOOTDIR}/loader/entries/gentoo.conf"
 	LOADER_CONF="${BOOTDIR}/loader/loader.conf"
-	ROOTFS=$(awk 'BEGIN{RS="((#[^\n]*)?\n)"}( $2 == "/" ) { print $1; exit }' /etc/fstab)
+	ROOTFS=$(set_bootloader_read_fstab | cut -d' ' -f1)
+
+	if [ -z $ROOTFS ]; then
+		print_error 1 "Error! Root filesystem is not defined in fstab. Unable to configure systemd-boot."
+		return 0
+	fi
 	
-	cat > "$GENTOO_BOOT_CONF" << EOF
+	cat > "$GENTOO_BOOT_ENTRY" << EOF
 title	Gentoo Linux
 linux	/${GK_FILENAME_KERNEL}	
 initrd	/${GK_FILENAME_INITRAMFS} 
 options	root=${ROOTFS} rw
 EOF
 
-	# Now tell the bootloader which os to run (Gentoo)
+	# Tell the bootloader which boot entry to run (Gentoo)
 	cat > "$LOADER_CONF" << EOF
 default	gentoo
 timeout	3
