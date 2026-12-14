@@ -193,23 +193,25 @@ set_bootloader_grub_duplicate_default() {
 	rm "${GRUB_CONF_TMP}"
 }
 
-set_bootloader_systemd_boot() {
+set_bootloader_systemd_boot() {	
 	
-	bootctl --path=${BOOTDIR} install
-
-	# Fill the bootloader config
-	local GENTOO_BOOT_ENTRY
-	local LOADER_CONF
+	# Check if the root filesystem is defined, otherwise cancel the bootloader installation
 	local ROOTFS
-	
-	GENTOO_BOOT_ENTRY="${BOOTDIR}/loader/entries/gentoo.conf"
-	LOADER_CONF="${BOOTDIR}/loader/loader.conf"
 	ROOTFS=$(set_bootloader_read_fstab | cut -d' ' -f1)
 
 	if [ -z $ROOTFS ]; then
 		print_error 1 "Error! Root filesystem is not defined in fstab. Unable to configure systemd-boot."
 		return 0
 	fi
+
+	bootctl --path=${BOOTDIR} install
+
+	# Fill the bootloader config
+	local GENTOO_BOOT_ENTRY
+	local LOADER_CONF
+	
+	GENTOO_BOOT_ENTRY="${BOOTDIR}/loader/entries/gentoo.conf"
+	LOADER_CONF="${BOOTDIR}/loader/loader.conf"
 	
 	cat > "$GENTOO_BOOT_ENTRY" << EOF
 title	Gentoo Linux
