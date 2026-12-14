@@ -454,8 +454,8 @@ system is able to load multiple initramfs.
     font early on boot. See *gk.bootfont.disabled* kernel parameter for
     disabling that feature at runtime.
 
-*--bootloader*=<grub|grub2>::
-    Add new kernel to GRUB or GRUB2 configuration.
+*--bootloader*=<grub|grub2|systemd-boot>::
+    Add new kernel to GRUB, GRUB2, or systemd-boot configuration.
 
 *--linuxrc*=<file>::
     Use <file> for the linuxrc instead of the genkernel linuxrc.
