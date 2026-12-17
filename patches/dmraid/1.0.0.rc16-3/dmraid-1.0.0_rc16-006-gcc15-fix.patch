@@ -1,0 +1,19 @@
+--- a/lib/misc/file.c	2010-01-11 19:19:29.000000000 +0300
++++ b/lib/misc/file.c	2026-12-12 20:21:50.974817373 +0300
+@@ -57,12 +57,13 @@
+ {
+ 	int fd, ret = 0;
+ 	loff_t o;
++	typedef ssize_t(*rw_func) (int, void *, size_t);
+ 	struct {
+-		ssize_t(*func) ();
++		rw_func func;
+ 		const char *what;
+ 	} rw_spec[] = {
+-		{ read, "read"},
+-		{ write, "writ"},
++		{ (rw_func) read, "read"},
++		{ (rw_func) write, "writ"},
+ 	}, *rw = rw_spec + ((flags & O_WRONLY) ? 1 : 0);
+ 
+ 	if ((fd = open(path, flags, lc->mode)) == -1)

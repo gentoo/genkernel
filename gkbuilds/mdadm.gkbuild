@@ -6,10 +6,10 @@ src_prepare() {
 
 	local defs='-DNO_DLM -DNO_COROSYNC -DNO_LIBUDEV'
 	sed -i \
-		-e "/^CFLAGS = /s:^CFLAGS = \(.*\)$:CFLAGS = ${CFLAGS} ${defs}:" \
-		-e "/^CXFLAGS = /s:^CXFLAGS = \(.*\)$:CXFLAGS = ${CFLAGS} ${defs}:" \
-		-e "/^CWFLAGS = /s:^CWFLAGS = \(.*\)$:CWFLAGS = -Wall:" \
-		-e "s/^# LDFLAGS = -static/LDFLAGS = -static/" \
+		-e "/^CFLAGS = /s:^CFLAGS = \(.*\)$:CFLAGS = ${CFLAGS} ${defs} \$(DVERS) \$(DDATE) \$(DEXTRAVERSION) -DUSE_PTHREADS:" \
+		-e "/^CXFLAGS [?]*= /s:^CXFLAGS [?]*= \(.*\)$:CXFLAGS = ${CFLAGS} ${defs}:" \
+		-e "/^CWFLAGS [?]*= /s:^CWFLAGS [?]*= \(.*\)$:CWFLAGS = -Wall:" \
+		-e "s/^# LDFLAGS [+]*= -static/LDFLAGS = -static -no-pie/" \
 		-e "s|^UDEVDIR := .*|UDEVDIR = $(get_udevdir)|" \
 		Makefile \
 		|| die "Failed to sed mdadm Makefile"
