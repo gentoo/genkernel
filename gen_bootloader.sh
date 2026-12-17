@@ -12,6 +12,9 @@ set_bootloader() {
 		grub2)
 			set_bootloader_grub2
 			;;
+		systemd-boot)
+			set_bootloader_systemd_boot
+			;;
 		no)
 			print_info 1 "--no-bootloader set; Skipping bootloader update ..."
 			;;
@@ -188,4 +191,39 @@ set_bootloader_grub_duplicate_default() {
 	cp "${GRUB_CONF}" "${GRUB_CONF}.bak"
 	cp "${GRUB_CONF_TMP}" "${GRUB_CONF}"
 	rm "${GRUB_CONF_TMP}"
+}
+
+set_bootloader_systemd_boot() {	
+	
+	# Check if the root filesystem is defined, otherwise cancel the bootloader installation
+	local ROOTFS
+	ROOTFS=$(set_bootloader_read_fstab | cut -d' ' -f1)
+
+	if [ -z $ROOTFS ]; then
+		print_error 1 "Error! Root filesystem is not defined in fstab. Unable to configure systemd-boot."
+		return 0
+	fi
+
+	bootctl --path=${BOOTDIR} install
+
+	# Fill the bootloader config
+	local GENTOO_BOOT_ENTRY
+	local LOADER_CONF
+	
+	GENTOO_BOOT_ENTRY="${BOOTDIR}/loader/entries/gentoo.conf"
+	LOADER_CONF="${BOOTDIR}/loader/loader.conf"
+	
+	cat > "$GENTOO_BOOT_ENTRY" << EOF
+title	Gentoo Linux
+linux	/${GK_FILENAME_KERNEL}	
+initrd	/${GK_FILENAME_INITRAMFS} 
+options	root=${ROOTFS} rw
+EOF
+
+	# Tell the bootloader which boot entry to run (Gentoo)
+	cat > "$LOADER_CONF" << EOF
+default	gentoo
+timeout	3
+EOF
+
 }
